@@ -1,96 +1,99 @@
-# Notion Inline `$ → Equation` Converter
+# Notion Inline Math
 
-A Chrome extension to convert `$...$` (and `$$...$$`) into **true Notion inline equations** by simulating the real Notion workflow.
+A Chrome extension that turns `$...$` / `$$...$$` into **native Notion inline equations**, and `==...==` into **highlighted text**.
+
+Built on [deepanshut041/notion-inline-equation](https://github.com/deepanshut041/notion-inline-equation). Same idea — convert TeX the way Notion actually does it — then extended until it could do a whole page, including highlights, without falling over.
 
 ---
 
-## Features
+## What this adds
 
-* Detects inline math wrapped in `$...$` or `$$...$$` inside editable Notion blocks.
-* Skips code blocks, already-converted equations, and escaped `\$`.
-* Converts math into native inline equations by simulating key presses.
-* Auto-advances to the next equation after each conversion.
-* Lightweight on-screen HUD with minimal controls.
-* Three ways to trigger:
+The original extension found `$...$` / `$$...$$` and walked you through Notion’s convert-to-equation shortcut. This fork keeps that core and fixes the parts that broke on a real notes page.
 
-  * **Keyboard:** Windows/Linux `Ctrl+M`, macOS `Command+Shift+M`
-  * **Toolbar button:** Click the extension icon
-  * **Right-click menu:** “Convert \$…\$ to inline equations”
+**Equations**
+
+- Works on `app.notion.com` and `notion.com`, not only `notion.so`.
+- One key, **⌘⇧E** (Ctrl+Shift+E): strip the dollars, convert, confirm. No separate “start” shortcut.
+- Matches complete `$$...$$` pairs, including several on one line, nested lists, and latex with `_` / `^` that Notion splits across text nodes.
+- Does not treat `$$p_i = ...$$` as the broken span `$p_i$`.
+- Holding E no longer dumps empty lines (key-repeat is ignored; discrete presses stay fast).
+- Esc actually stops a run.
+
+**Highlights**
+
+- **⌘⇧H** (Ctrl+Shift+H) finds `==...==` and highlights the inner string — words, raw `$...$` / `$$...$$`, or an equation that is already formatted.
+- `==$$H_{FP}|\psi\rangle = \lambda|\psi\rangle$$==` is one unit: convert the math first if needed, then highlight the result.
+- `==` inside latex (`$$a == b$$`) is not treated as a highlight delimiter.
+- After highlight, the `==` marks are removed. A leftover newline is not inserted, so a bullet + equation stays on the bullet.
+
+**Whole page**
+
+- **⌘⇧Enter** (Ctrl+Shift+Enter), the toolbar icon, or the right-click item: convert every remaining `$` / `$$`, then highlight every remaining `==...==`.
+- Uses real keypresses (the same ones you would type), so Notion actually formats instead of only stripping `$`.
+- Timed to the last speed that stayed reliable.
+
+---
+
+## Shortcuts
+
+| Action | macOS | Windows / Linux |
+|---|---|---|
+| Convert next `$...$` / `$$...$$` | ⌘⇧E | Ctrl+Shift+E |
+| Highlight next `==...==` | ⌘⇧H | Ctrl+Shift+H |
+| Whole page (equations, then highlights) | ⌘⇧Enter | Ctrl+Shift+Enter |
+| Stop | Esc | Esc |
+
+Do **not** bind ⌘⇧E or ⌘⇧H to the extension in `chrome://extensions/shortcuts`. Those keys must reach Notion. Leave the extension command unset. Use the keys on the Notion tab.
 
 ---
 
 ## Installation
 
-1. Download or clone this repository.
-2. Open Chrome and go to:
+1. Clone this repository.
+2. Open Chrome → `chrome://extensions/`.
+3. Turn on **Developer mode**.
+4. **Load unpacked** and select this folder (`manifest.json`, `background.js`, `content.js`).
+5. If Chrome asks to allow the **debugger** permission, allow it. Whole-page run needs it in order to send real ⌘⇧E / ⌘⇧H.
+6. Reload the extension after updates, then hard-refresh the Notion tab (⌘R / Ctrl+R).
 
-   ```
-   chrome://extensions/
-   ```
-3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the folder with `manifest.json`, `background.js`, and `content.js`.
+**Permissions:** `activeTab`, `scripting`, `contextMenus`, `debugger`.
 
-> Notes:
->
-> * Permissions used: `activeTab`, `scripting`, and `contextMenus`.
-> * Works on `notion.so` and custom `notion.site` domains.
+**Sites:** `notion.so`, `app.notion.com`, `notion.com`, `*.notion.site`.
+
+Use Notion **in Chrome**. The desktop app does not load Chrome extensions.
+
+While a whole-page run is going, Chrome may show a “debugging this browser” bar. That is expected. It goes away when the run finishes or you press Esc.
 
 ---
 
 ## Usage
 
-1. Open any Notion page and write something like:
-
-   ```
-   The equation of a circle is $x^2 + y^2 = r^2$.
-   ```
-
-2. Trigger the converter using **any** of the following:
-
-   * **Keyboard:**
-
-     * Windows/Linux: `Ctrl+M`
-     * macOS: `Command+Shift+M` (avoids the OS-reserved `Command+M`)
-   * **Toolbar button:** Click the extension icon in the Chrome toolbar.
-   * **Right-click menu:** Choose “Convert \$…\$ to inline equations”.
-
-3. Each trigger converts the next `$…$` to an inline equation and advances. Repeat to process the whole page.
-
-### HUD controls during conversion
-
-* `ESC` → Exit
-* `B` → Step back one target
-* `Cmd/Ctrl+Shift+E` → Use Notion’s native inline-equation hotkey; auto-advance continues
-
----
-
-## Customizing the Shortcut
-
-You can change shortcuts at:
+Write math and marks in a Notion page, for example:
 
 ```
-chrome://extensions/shortcuts
+Eigenbasis $$|\psi_\alpha^k\rangle$$ s.t. ==$$H_{FP}|\psi^R_\alpha\rangle = \lambda_\alpha|\psi_\alpha^R\rangle$$==
 ```
 
-If `Command+Shift+M` conflicts on macOS, pick an alternative (e.g., `Option+M` or `Ctrl+Shift+M`).
+- **⌘⇧E** — next `$` / `$$` becomes a native inline equation.
+- **⌘⇧H** — next `==...==` is highlighted and the marks are removed.
+- **⌘⇧Enter** — do the whole page.
 
----
-
-## Example
-
-**Before**
-
-```
-E = mc^2  can be written as $E=mc^2$ in Notion.
-```
-
-**After**
-
-* `$E=mc^2$` becomes a proper Notion inline equation block.
+A small HUD in the corner shows progress. Esc stops.
 
 ---
 
 ## Troubleshooting
 
-* If the keyboard shortcut doesn’t fire, set it explicitly in `chrome://extensions/shortcuts`.
-* The toolbar button and right-click menu are reliable fallbacks on pages or systems where shortcuts are blocked.
+- Shortcut does nothing: confirm it is **not** assigned under `chrome://extensions/shortcuts`, and that you are on `app.notion.com` / `notion.so` in Chrome (not the desktop app).
+- Whole-page run will not start: allow the debugger prompt, then try again.
+- After updating the files: **Reload** the extension, then hard-refresh the Notion tab.
+
+---
+
+## Credits
+
+Original extension: [deepanshut041/notion-inline-equation](https://github.com/deepanshut041/notion-inline-equation).
+
+This repository is a derivative: same conversion idea, rewritten matching, highlight support, and a whole-page runner.
+
+MIT License (see `LICENSE`).

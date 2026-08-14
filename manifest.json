@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Notion Inline $ or $$ → Equation",
-  "version": "0.0.2",
+  "version": "0.2.5",
   "description": "Easily convert math formulas wrapped in $...$ or $$...$$ into true Notion inline equations. This extension saves time by detecting equations inside editable Notion blocks, skipping code and already converted text, and turning them into native math blocks. You can trigger the conversion in three ways: with a keyboard shortcut (Ctrl+M on Windows/Linux, Command+Shift+M on macOS), by clicking the toolbar button, or through a right-click menu. It works seamlessly on both notion.so and custom notion.site domains, auto-advances through multiple equations for quick processing, and provides a lightweight on-screen HUD with simple controls. Shortcuts can also be customized in chrome://extensions/shortcuts, while the toolbar button and context menu ensure easy access when shortcuts are unavailable.",
   "minimum_chrome_version": "109",
   "icons": {
@@ -10,12 +10,26 @@
     "48": "icons/icon48.ico",
     "128": "icons/icon128.ico"
   },
-  "permissions": ["activeTab", "scripting", "contextMenus"],
-  "host_permissions": ["https://www.notion.so/*", "https://*.notion.site/*"],
+  "permissions": ["activeTab", "scripting", "contextMenus", "debugger"],
+  "host_permissions": [
+    "https://www.notion.so/*",
+    "https://*.notion.so/*",
+    "https://notion.so/*",
+    "https://app.notion.com/*",
+    "https://www.notion.com/*",
+    "https://*.notion.site/*"
+  ],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {
-      "matches": ["https://www.notion.so/*", "https://*.notion.site/*"],
+      "matches": [
+        "https://www.notion.so/*",
+        "https://*.notion.so/*",
+        "https://notion.so/*",
+        "https://app.notion.com/*",
+        "https://www.notion.com/*",
+        "https://*.notion.site/*"
+      ],
       "js": ["content.js"],
       "all_frames": true,
       "run_at": "document_idle"
@@ -23,11 +37,7 @@
   ],
   "commands": {
     "convert_inline_equations": {
-      "suggested_key": {
-        "default": "Ctrl+M",
-        "mac": "Command+Shift+M"
-      },
-      "description": "Convert $...$ into Notion inline equations across the page"
+      "description": "Strip $ / $$ and select the next equation (toolbar / menu). Prefer ⌘⇧E on the page."
     }
   },
   "action": {
